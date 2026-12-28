@@ -1,7 +1,8 @@
 import os
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 # Uygulamanın çalıştığı ortam; APP_ENV verilmezse "development" kullanılır
 APP_ENV = os.environ.get("APP_ENV", "development")
@@ -11,7 +12,11 @@ app = FastAPI(title="Görev Yönetim API")
 
 # Kullanıcının yeni görev eklerken göndereceği veri
 class TaskCreate(BaseModel):
-    title: str
+    # Baştaki ve sondaki boşluklar silinir, ardından uzunluk kontrol edilir
+    title: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
+    ]
 
 
 # API'nin sakladığı ve döndürdüğü görev

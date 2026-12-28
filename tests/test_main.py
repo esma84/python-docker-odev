@@ -89,3 +89,28 @@ def test_deleted_id_is_not_reused():
     client.delete("/tasks/1")
     response = client.post("/tasks", json={"title": "B"})
     assert response.json() == {"id": 2, "title": "B"}
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["", "   ", "a" * 201],
+    ids=["empty", "only_spaces", "201_characters"],
+)
+def test_create_task_rejects_invalid_title(title):
+    response = client.post("/tasks", json={"title": title})
+    assert response.status_code == 422
+    assert client.get("/tasks").json() == []
+
+
+@pytest.mark.parametrize("title", ["a", "a" * 200], ids=["1_character", "200_characters"])
+def test_create_task_accepts_title_at_limits(title):
+    response = client.post("/tasks", json={"title": title})
+    assert response.status_code == 201
+    assert response.json() == {"id": 1, "title": title}
+
+
+def test_create_task_strips_title():
+    response = client.post("/tasks", json={"title": "  Süt al  "})
+    assert response.status_code == 201
+    assert response.json() == {"id": 1, "title": "Süt al"}
+    assert client.get("/tasks").json() == [{"id": 1, "title": "Süt al"}]
