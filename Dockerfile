@@ -15,6 +15,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 
+# Uygulama root yerine kısıtlı yetkili bir kullanıcıyla çalışır
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
+USER appuser
+
 EXPOSE 8000
 
 # $PORT değerini okumak için sh gerekir; exec, uvicorn'un durdurma sinyalini almasını sağlar
