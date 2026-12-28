@@ -114,3 +114,39 @@ def test_create_task_strips_title():
     assert response.status_code == 201
     assert response.json() == {"id": 1, "title": "Süt al"}
     assert client.get("/tasks").json() == [{"id": 1, "title": "Süt al"}]
+
+
+# 1000 istek göndermek yavaş olduğu için liste doğrudan doldurulur
+def fill_tasks(count):
+    main.tasks.extend(main.Task(id=i, title=f"Görev {i}") for i in range(1, count + 1))
+    main.next_id = count + 1
+
+
+def test_can_create_1000_tasks():
+    for i in range(1, 1001):
+        response = client.post("/tasks", json={"title": f"Görev {i}"})
+        assert response.status_code == 201
+    assert len(client.get("/tasks").json()) == 1000
+
+
+def test_create_task_rejected_when_limit_reached():
+    fill_tasks(1000)
+    response = client.post("/tasks", json={"title": "Fazla görev"})
+    assert response.status_code == 409
+    assert response.json() == {"detail": "En fazla 1000 görev eklenebilir"}
+    assert len(client.get("/tasks").json()) == 1000
+
+
+def test_can_create_task_after_deleting_at_limit():
+    fill_tasks(1000)
+    assert client.post("/tasks", json={"title": "Yeni"}).status_code == 409
+    assert client.delete("/tasks/500").status_code == 200
+    response = client.post("/tasks", json={"title": "Yeni"})
+    assert response.status_code == 201
+    assert response.json() == {"id": 1001, "title": "Yeni"}
+    assert len(client.get("/tasks").json()) == 1000
+
+
+def test_limit_response_is_documented():
+    responses = client.get("/openapi.json").json()["paths"]["/tasks"]["post"]["responses"]
+    assert responses["409"]["description"] == "Görev sınırına ulaşıldı"

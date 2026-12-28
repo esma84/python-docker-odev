@@ -29,6 +29,9 @@ class Task(BaseModel):
 tasks: list[Task] = []
 next_id = 1
 
+# Belleğin dolmasını önlemek için saklanabilecek en fazla görev sayısı
+MAX_TASKS = 1000
+
 
 @app.get("/")
 async def root():
@@ -45,9 +48,18 @@ async def list_tasks() -> list[Task]:
     return tasks
 
 
-@app.post("/tasks", status_code=201)
+@app.post(
+    "/tasks",
+    status_code=201,
+    responses={409: {"description": "Görev sınırına ulaşıldı"}},
+)
 async def create_task(new_task: TaskCreate) -> Task:
     global next_id
+    if len(tasks) >= MAX_TASKS:
+        raise HTTPException(
+            status_code=409,
+            detail=f"En fazla {MAX_TASKS} görev eklenebilir",
+        )
     task = Task(id=next_id, title=new_task.title)
     tasks.append(task)
     next_id += 1
