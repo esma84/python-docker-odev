@@ -1,0 +1,53 @@
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI(title="Görev Yönetim API")
+
+
+# Kullanıcının yeni görev eklerken göndereceği veri
+class TaskCreate(BaseModel):
+    title: str
+
+
+# API'nin sakladığı ve döndürdüğü görev
+class Task(BaseModel):
+    id: int
+    title: str
+
+
+# Görevler bellekte tutulur; uygulama yeniden başlayınca sıfırlanır
+tasks: list[Task] = []
+next_id = 1
+
+
+@app.get("/")
+async def root():
+    return {"message": "Görev Yönetim API'si çalışıyor"}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+@app.get("/tasks")
+async def list_tasks() -> list[Task]:
+    return tasks
+
+
+@app.post("/tasks", status_code=201)
+async def create_task(new_task: TaskCreate) -> Task:
+    global next_id
+    task = Task(id=next_id, title=new_task.title)
+    tasks.append(task)
+    next_id += 1
+    return task
+
+
+@app.delete("/tasks/{task_id}")
+async def delete_task(task_id: int):
+    for task in tasks:
+        if task.id == task_id:
+            tasks.remove(task)
+            return {"message": "Görev silindi"}
+    raise HTTPException(status_code=404, detail="Görev bulunamadı")

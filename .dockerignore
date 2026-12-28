@@ -1,0 +1,26 @@
+# Sanal ortam
+.venv/
+venv/
+
+# Python önbelleği
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Git
+.git/
+.gitignore
+
+# IDE ayarları
+.vscode/
+.idea/
+
+# Gizli bilgiler
+.env
+.env.*
+
+# İmajın içinde gerekmeyen dosyalar
+Dockerfile
+.dockerignore
+*.md
+*.log
