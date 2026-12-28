@@ -66,7 +66,10 @@ async def create_task(new_task: TaskCreate) -> Task:
     return task
 
 
-@app.delete("/tasks/{task_id}")
+@app.delete(
+    "/tasks/{task_id}",
+    responses={404: {"description": "Görev bulunamadı"}},
+)
 async def delete_task(task_id: int):
     for task in tasks:
         if task.id == task_id:

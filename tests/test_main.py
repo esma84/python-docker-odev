@@ -150,3 +150,9 @@ def test_can_create_task_after_deleting_at_limit():
 def test_limit_response_is_documented():
     responses = client.get("/openapi.json").json()["paths"]["/tasks"]["post"]["responses"]
     assert responses["409"]["description"] == "Görev sınırına ulaşıldı"
+
+
+def test_delete_not_found_response_is_documented():
+    paths = client.get("/openapi.json").json()["paths"]
+    responses = paths["/tasks/{task_id}"]["delete"]["responses"]
+    assert responses["404"]["description"] == "Görev bulunamadı"
