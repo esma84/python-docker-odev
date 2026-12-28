@@ -1,5 +1,10 @@
+import os
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+# Uygulamanın çalıştığı ortam; APP_ENV verilmezse "development" kullanılır
+APP_ENV = os.environ.get("APP_ENV", "development")
 
 app = FastAPI(title="Görev Yönetim API")
 
@@ -27,7 +32,7 @@ async def root():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok"}
+    return {"status": "ok", "environment": APP_ENV}
 
 
 @app.get("/tasks")
